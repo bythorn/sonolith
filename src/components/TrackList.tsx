@@ -6,6 +6,7 @@ import ItemMenu from "./ItemMenu";
 import { fmtTime } from "./PlayerBar";
 import RatingButtons from "./RatingButtons";
 import Thumb from "./Thumb";
+import { isPendingSpotify } from "../spotify/map";
 import { Byline, rowPlayClick } from "./TrackByline";
 
 const Explicit = () => <span className="shrink-0 rounded-sm bg-[var(--c-text-subtle)] px-1 text-[10px] font-bold text-[var(--c-bg)]" aria-label="Explicit">E</span>;
@@ -61,8 +62,9 @@ const Row = memo(function Row({ track: t, index, current, variant, compact, play
           {t.album?.title && <Byline track={t} text={t.album.title} />}
         </span>
       )}
-      <RatingButtons track={t} size={18} className="opacity-0 focus-within:opacity-100 group-hover:opacity-100" />
-      <ItemMenu item={t} playlistId={playlistId} className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100" />
+      {/* A Spotify song has no YouTube video to rate or save until it's matched (it plays). */}
+      {!isPendingSpotify(t) && <RatingButtons track={t} size={18} className="opacity-0 focus-within:opacity-100 group-hover:opacity-100" />}
+      {!isPendingSpotify(t) && <ItemMenu item={t} playlistId={playlistId} className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100" />}
       <span className="w-12 shrink-0 text-right text-sm tabular-nums text-[var(--c-text-muted)]">{t.durationSec !== undefined ? fmtTime(t.durationSec) : ""}</span>
     </li>
   );
@@ -72,6 +74,8 @@ export default function TrackList({ tracks, radio = false, compact = false, cont
   tracks: Track[]; radio?: boolean; compact?: boolean; context?: QueueContext; variant?: "list" | "table";
 }) {
   const currentId = usePlayer((s) => s.queue[s.index]?.id);
+  // A Spotify song changes its id once matched; the list still holds the unmatched one.
+  const currentSpotify = usePlayer((s) => s.queue[s.index]?.spotify?.id);
   const onClick = useCallback(
     (e: MouseEvent) => {
       const i = rowPlayClick(e);
@@ -85,7 +89,7 @@ export default function TrackList({ tracks, radio = false, compact = false, cont
   return (
     <ol onClick={onClick}>
       {tracks.map((t, i) => (
-        <Row key={`${t.id}:${i}`} track={t} index={i} current={t.id === currentId} variant={variant} compact={compact} playlistId={context?.playlistId} />
+        <Row key={`${t.id}:${i}`} track={t} index={i} current={t.id === currentId || (!!currentSpotify && t.spotify?.id === currentSpotify)} variant={variant} compact={compact} playlistId={context?.playlistId} />
       ))}
     </ol>
   );

@@ -68,6 +68,11 @@ export interface Track {
    * every occurrence of the same song. Only on entries of playlists the user can edit.
    */
   setVideoId?: string;
+  /**
+   * A song from a Spotify library (src/spotify/). Before it's matched to YouTube Music its `id` is `sp:<spotify id>`
+   * (`isPendingSpotify`); the player resolves it to a YouTube video id before streaming and keeps Spotify's names.
+   */
+  spotify?: { id: string; isrc?: string };
 }
 
 export interface AlbumRef {

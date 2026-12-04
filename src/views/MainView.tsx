@@ -15,6 +15,8 @@ import LibraryView from "./LibraryView";
 import PlaylistView from "./PlaylistView";
 import SearchView from "./SearchView";
 import SettingsView from "./SettingsView";
+import SpotifyView from "../spotify/SpotifyView";
+import SpotifyPlaylistView from "../spotify/SpotifyPlaylistView";
 
 /** Routes that only make sense with an account; everything else works signed out (anonymous InnerTube). */
 const ACCOUNT_ROUTES = new Set(["library", "history"]);
@@ -40,6 +42,8 @@ function Routed() {
     case "settings": return <SettingsView />;
     case "history": return <HistoryView />;
     case "recaps": return <RecapsView />;
+    case "spotify": return <SpotifyView />;
+    case "spotifyPlaylist": return <SpotifyPlaylistView key={route.id} id={route.id} />;
     case "podcast": return <PodcastView key={route.id} id={route.id} />;
     case "channel": return <ChannelView key={route.id} id={route.id} />;
     case "search": return <SearchView key={route.query} query={route.query} />;

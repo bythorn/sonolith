@@ -18,6 +18,8 @@ import { makeSnapshot, readSnapshot, SNAPSHOT_KEY } from "./queueSnapshot";
 import { nativeMpris } from "./platform";
 import { useSettings } from "./settings";
 import { useToast } from "./toast";
+import { isPendingSpotify } from "../spotify/map";
+import { resolveSpotify } from "../spotify/resolve";
 
 export type Repeat = "off" | "all" | "one";
 type Status = "idle" | "loading" | "playing" | "paused" | "error";
@@ -234,7 +236,8 @@ export const usePlayer = create<PlayerState>((set, get) => {
     !!prepared && prepared.index === index && get().queue[index]?.id === prepared.id && spare.readyState >= 2;
 
   async function prepare(index: number) {
-    const t = get().queue[index];
+    let t: Track | undefined = get().queue[index];
+    if (isPendingSpotify(t)) t = (await playableAt(index)) ?? undefined;
     if (!t || t.podcast || preparing === t.id || (prepared?.id === t.id && prepared.index === index)) return;
     preparing = t.id;
     try {
@@ -307,14 +310,49 @@ export const usePlayer = create<PlayerState>((set, get) => {
    * Resolves (or reuses) a stream and starts it. `proxy` routes it through the local Rust proxy; `adopt` is a stream
    * the (just swapped in) element already plays (gapless playback).
    */
+  /**
+   * A Spotify song in the queue is matched to YouTube Music first (src/spotify/resolve.ts) and replaced in place by
+   * the playable copy; `null` when YouTube Music has no match.
+   */
+  async function playableAt(index: number): Promise<Track | null> {
+    const t = get().queue[index];
+    if (!t || !isPendingSpotify(t)) return t ?? null;
+    const r = await resolveSpotify(t);
+    if (!r) return null;
+    const q = get().queue;
+    const at = q[index] === t ? index : q.indexOf(t);
+    if (at >= 0) {
+      const next = q.slice();
+      next[at] = r;
+      set({ queue: next });
+    }
+    return r;
+  }
+
   async function load(index: number, resumeAt = 0, opts: { alternate?: boolean; proxy?: boolean; reuse?: Stream; adopt?: Stream } = {}) {
-    const track = get().queue[index];
+    let track = get().queue[index];
     if (!track) return;
     const mine = ++gen;
     set({ index, status: "loading", error: null, live: !!opts.reuse?.live });
     useProgress.setState({ position: resumeAt, duration: track.durationSec ?? 0 });
     updateMediaSession(track);
     try {
+      if (isPendingSpotify(track)) {
+        const pending = track;
+        const r = await playableAt(index);
+        if (mine !== gen) return;
+        if (!r) {
+          logPlayback(`${pending.id} no YouTube Music match for "${pending.artists.join(", ")} - ${pending.title}"`);
+          useToast.getState().show(`Not found on YouTube Music: ${pending.title}`);
+          const next = peekNext();
+          if (next !== null && next !== index) return start(next);
+          return fail(`"${pending.title}" isn't on YouTube Music`);
+        }
+        track = r;
+        void refreshWatch();
+      }
+      // The next few Spotify songs are matched ahead, so skipping through them doesn't wait for searches.
+      for (let i = index + 1; i <= index + 3; i++) if (isPendingSpotify(get().queue[i])) void playableAt(i);
       let stream = opts.adopt ?? opts.reuse ?? (await getStreamUrl(track.id, { alternate: opts.alternate }));
       if (opts.proxy && !stream.proxied) stream = await viaProxy(stream);
       if (mine !== gen) return;
@@ -371,6 +409,7 @@ export const usePlayer = create<PlayerState>((set, get) => {
     if (!kind || !current || autoplayInflight) return;
     // Seed from the last track; for finite lists prefer YTM's own automix endpoint once /next has arrived.
     const last = queue[queue.length - 1];
+    if (isPendingSpotify(last)) return; // not matched yet: no YouTube seed
     const watchReady = watch?.videoId === current.id;
     if (kind === "ending" && !watchReady) return; // refreshWatch calls back in
     const automix = kind === "ending" ? watch?.automix : undefined;
@@ -410,6 +449,8 @@ export const usePlayer = create<PlayerState>((set, get) => {
     const mine = ++watchGen;
     chipCache = new Map();
     if (!track) return set({ watch: null, relatedHeld: false, chips: [], activeChipId: null });
+    // A Spotify song gets its /next once it's matched (load() calls back in).
+    if (isPendingSpotify(track)) return set({ watch: null });
     const before = get().watch;
     // Skipping on before /next answered keeps holding what the last answered track had.
     if (before?.videoId !== track.id) set({ watch: null, relatedHeld: !!before?.related || (!before && get().relatedHeld) });
@@ -615,7 +656,8 @@ export const usePlayer = create<PlayerState>((set, get) => {
       prefetchedFor = index;
       const next = peekNext();
       const track = next === null ? null : get().queue[next];
-      if (track) prefetchStream(track.id);
+      if (isPendingSpotify(track ?? undefined)) void playableAt(next!).then((r) => r && prefetchStream(r.id));
+      else if (track) prefetchStream(track.id);
     }
   });
   onAudioEvent("ended", () => {

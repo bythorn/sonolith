@@ -88,7 +88,7 @@ export const SEARCH_FILTERS: Record<SearchGroup, string> = {
 };
 
 /** Songs only, for matching music videos to their songs (songVersions.ts). */
-async function searchSongs(query: string): Promise<Track[]> {
+export async function searchSongs(query: string): Promise<Track[]> {
   const r = await searchPage(exec, query, SEARCH_FILTERS.songs);
   return [...r.top, ...r.groups.flatMap((g) => g.items), ...r.shelves.flatMap((s) => s.items)].filter((i): i is Track & Item => i.type === "track");
 }

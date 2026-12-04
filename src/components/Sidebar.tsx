@@ -1,4 +1,4 @@
-import { Compass, House, Library, Plus, Settings } from "lucide-react";
+import { AudioWaveform, Compass, House, Library, Plus, Settings } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { prefetchItem } from "../stores/actions";
 import { useAuth } from "../stores/auth";
@@ -11,6 +11,7 @@ const items: { label: string; route: Route; icon: ReactNode }[] = [
   { label: "Home", route: { name: "home" }, icon: <House size={24} /> },
   { label: "Explore", route: { name: "explore" }, icon: <Compass size={24} /> },
   { label: "Library", route: { name: "library" }, icon: <Library size={24} /> },
+  { label: "Spotify", route: { name: "spotify" }, icon: <AudioWaveform size={24} /> },
 ];
 
 function NewPlaylist() {
