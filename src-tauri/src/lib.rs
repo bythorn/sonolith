@@ -12,6 +12,7 @@ mod proxy;
 mod recap;
 mod remote;
 mod render;
+mod spotify;
 mod track_note;
 mod tray;
 mod update;
@@ -142,6 +143,10 @@ pub fn run() {
             auth::auth_set_cookie,
             auth::auth_clear,
             auth::auth_login,
+            spotify::spotify_login,
+            spotify::spotify_account,
+            spotify::spotify_logout,
+            spotify::spotify_get,
             ytdlp::ytdlp_stream_url,
             update::update_check,
             update::update_changelog,
