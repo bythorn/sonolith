@@ -49,7 +49,7 @@ export function Welcome() {
       <img src={logo} alt="" width={96} height={96} className="mb-6 h-24 w-24" />
       <h1 tabIndex={-1} data-step-title="" className="type-display-small-em outline-none">Welcome to Sonolith</h1>
       <p className="type-body-large mt-3 max-w-md text-[var(--m3-on-surface-variant)]">
-        YouTube Music on your desktop: your library, mixes and radio, with media keys and a look you can make your own.
+        All your music in one app: your library from the service you use, played from YouTube Music for free, with media keys and a look you can make your own.
       </p>
       <p className="type-body-medium mt-2 text-[var(--m3-on-surface-variant)]">Setup takes a minute. You can change everything later.</p>
     </div>
@@ -82,7 +82,7 @@ export function SignIn({ onContinue, busy, onSignIn }: { onContinue: () => void;
   ];
   return (
     <div>
-      <StepTitle sub="Sonolith works without an account too, but it's at its best signed in.">Sign in to YouTube Music</StepTitle>
+      <StepTitle sub="YouTube Music plays without an account too; signed in you get your YouTube library, likes and Premium audio.">Sign in to YouTube Music</StepTitle>
       <ul className="mb-6 flex flex-col gap-3">
         {perks.map(([Icon, text]) => (
           <li key={text} className="type-body-large flex items-center gap-3">

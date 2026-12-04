@@ -5,9 +5,14 @@ import { useAuth } from "../stores/auth";
 import { openSettings, useNav } from "../stores/nav";
 import { finishOnboarding, useOnboarding } from "./store";
 import { AppsStep, ColorsStep, Done, LyricsStep, NowPlayingStep, SignIn, Welcome } from "./steps";
+import { HowItWorks, LibraryStep, ModeStep, PlaybackStep } from "./sourceSteps";
 
 const STEPS = [
   { id: "welcome", label: "Welcome" },
+  { id: "how", label: "How it works" },
+  { id: "mode", label: "Accounts" },
+  { id: "library", label: "Library" },
+  { id: "playback", label: "Playback" },
   { id: "signin", label: "Sign in" },
   { id: "colors", label: "Colors" },
   { id: "nowplaying", label: "Now Playing" },
@@ -19,7 +24,7 @@ const STEPS = [
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /**
- * First-run welcome: a full-window layer (M3 style) over the app, seven short steps. Every choice is applied and
+ * First-run welcome: a full-window layer (M3 style) over the app, eleven short steps. Every choice is applied and
  * saved as it's made; "Skip setup" (every step) and "Start listening" end it for good. Keyboard: Tab stays inside,
  * Enter goes on (unless a control has the focus), Esc asks whether to skip. Steps swap on a spring and the layer
  * fades in and out on one, all instant with animations off. Loaded lazily: only a fresh install ever pays for it.
@@ -114,6 +119,10 @@ export default function Onboarding() {
         <main className="scroll-y flex min-h-0 flex-1 flex-col">
           <div ref={swap} className="mx-auto my-auto w-full max-w-3xl px-6 py-8 max-sm:px-4">
             {STEPS[step].id === "welcome" && <Welcome />}
+            {STEPS[step].id === "how" && <HowItWorks />}
+            {STEPS[step].id === "mode" && <ModeStep />}
+            {STEPS[step].id === "library" && <LibraryStep />}
+            {STEPS[step].id === "playback" && <PlaybackStep />}
             {STEPS[step].id === "signin" && <SignIn busy={signingIn} onSignIn={signIn} onContinue={() => go(step + 1)} />}
             {STEPS[step].id === "colors" && <ColorsStep onMore={() => close(() => openSettings("colors", "palette"))} />}
             {STEPS[step].id === "nowplaying" && <NowPlayingStep />}

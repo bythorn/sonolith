@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { ErrorBoundary } from "../components/Status";
 import { useAuth } from "../stores/auth";
 import { useNav } from "../stores/nav";
+import { useSettings } from "../stores/settings";
 import AlbumView from "./AlbumView";
 import BrowseView from "./BrowseView";
 import ArtistView from "./ArtistView";
@@ -33,12 +34,18 @@ function SignInPrompt() {
   );
 }
 
+/** Library is the chosen library source's (Settings → sources): YouTube Music's, or Spotify's in dual mode. */
+function Library() {
+  const source = useSettings((s) => s.sources.library);
+  return source === "spotify" ? <SpotifyView /> : <LibraryView />;
+}
+
 function Routed() {
   const route = useNav((s) => s.route);
   switch (route.name) {
     case "home": return <HomeView />;
     case "explore": return <ExploreView />;
-    case "library": return <LibraryView />;
+    case "library": return <Library />;
     case "settings": return <SettingsView />;
     case "history": return <HistoryView />;
     case "recaps": return <RecapsView />;
@@ -58,6 +65,7 @@ export default function MainView() {
   const status = useAuth((s) => s.status);
   const accountGen = useAuth((s) => s.accountGen);
   const route = useNav((s) => s.route);
+  const spotifyLibrary = useSettings((s) => s.sources.library === "spotify");
   const ref = useRef<HTMLElement>(null);
   const key = "id" in route ? `${route.name}:${route.id}:${"params" in route ? route.params : ""}` : "query" in route ? `search:${route.query}` : route.name;
   useEffect(() => {
@@ -66,7 +74,7 @@ export default function MainView() {
 
   return (
     <main ref={ref} className="app-main scroll-y min-h-0 flex-1 px-8 pb-8 pt-6">
-      {status === "loading" ? null : status === "signedOut" && ACCOUNT_ROUTES.has(route.name) ? <SignInPrompt /> : <ErrorBoundary key={`${key}@${accountGen}`}><Routed /></ErrorBoundary>}
+      {status === "loading" ? null : status === "signedOut" && ACCOUNT_ROUTES.has(route.name) && !(route.name === "library" && spotifyLibrary) ? <SignInPrompt /> : <ErrorBoundary key={`${key}@${accountGen}`}><Routed /></ErrorBoundary>}
     </main>
   );
 }
