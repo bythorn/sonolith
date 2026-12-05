@@ -11,6 +11,7 @@ import { useUi } from "../stores/ui";
 import BentoLayout from "./nowplaying/Bento";
 import ClassicLayout from "./nowplaying/Classic";
 import MaterialLayout from "./nowplaying/Material";
+import TurntableLayout from "./nowplaying/Turntable";
 import Visualizer from "../visualizer/Visualizer";
 
 /** Ambient quality → [colors sampled across the art, canvas size]. */
@@ -132,7 +133,7 @@ function useSlide(ref: RefObject<HTMLDivElement | null>, open: boolean, onOpened
   }, [open]);
 }
 
-const LAYOUTS: { id: NowPlayingLayout; label: string }[] = [{ id: "material", label: "Material" }, { id: "bento", label: "Bento" }, { id: "classic", label: "Classic" }];
+const LAYOUTS: { id: NowPlayingLayout; label: string }[] = [{ id: "material", label: "Material" }, { id: "bento", label: "Bento" }, { id: "turntable", label: "Turntable" }, { id: "classic", label: "Classic" }];
 
 /** The card's words: from What's new (the 2.0 layouts), or from Settings → Now Playing (back to Settings when done). */
 const TRY_TEXT = {
@@ -210,7 +211,7 @@ export default function NowPlaying() {
       <Visualizer at="background" />
       {/* One close button per layout: Classic uses the player bar's; Material and Bento, which replace the bar, put
           theirs bottom right in space they keep free for it (CloseNowPlaying). */}
-      {layout === "material" ? <MaterialLayout /> : layout === "bento" ? <BentoLayout /> : <ClassicLayout />}
+      {layout === "material" ? <MaterialLayout /> : layout === "bento" ? <BentoLayout /> : layout === "turntable" ? <TurntableLayout /> : <ClassicLayout />}
       <TryLooksCard />
     </div>
   );

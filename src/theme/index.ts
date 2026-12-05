@@ -134,6 +134,11 @@ export function applyLayout(
   else root.style.removeProperty("--font");
 }
 
+/** The app style on <html> (`data-style`); its stylesheet in src/theme/styles/ keys off it. */
+export function applyStyle(a: { uiStyle: string }, root: HTMLElement = document.documentElement) {
+  root.dataset.style = a.uiStyle;
+}
+
 /** The animations setting on <html>: CSS and the motion engine read data-animations. */
 export function applyAnimations(a: { animations: boolean }, root: HTMLElement = document.documentElement) {
   root.dataset.animations = a.animations ? "on" : "off";

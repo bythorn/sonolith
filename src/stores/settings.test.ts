@@ -21,15 +21,20 @@ describe("settings migration", () => {
     expect(bad.lastSeenVersion).toBeNull();
   });
 
-  it("a stored Classic style is dropped silently and nothing else changes", () => {
+  it("a stored Classic style falls back to Material 3 and nothing else changes", () => {
     const stored = { palette: "nord", mode: "light", radius: 12, nowPlayingLayout: "classic", animations: false };
     const withStyle = parseSettings({ appearance: { ...stored, uiStyle: "classic" }, lastSeenVersion: "2.5.1" });
     const without = parseSettings({ appearance: stored, lastSeenVersion: "2.5.1" });
     expect(withStyle).toEqual(without);
-    expect(withStyle.appearance).not.toHaveProperty("uiStyle");
+    expect(withStyle.appearance.uiStyle).toBe("material");
     // The Classic Now Playing layout is a separate setting and stays.
     expect(withStyle.appearance).toMatchObject({ palette: "nord", mode: "light", radius: 12, nowPlayingLayout: "classic", animations: false });
-    expect(parseSettings({ appearance: { uiStyle: "m3" } }).appearance).not.toHaveProperty("uiStyle");
+    expect(parseSettings({ appearance: { uiStyle: "m3" } }).appearance.uiStyle).toBe("material");
+  });
+
+  it("keeps a current app style", () => {
+    expect(parseSettings({ appearance: { uiStyle: "neon" } }).appearance.uiStyle).toBe("neon");
+    expect(parseSettings({ appearance: { nowPlayingLayout: "turntable" } }).appearance.nowPlayingLayout).toBe("turntable");
   });
 
   it("windowOpacity: missing or malformed is 85 %, out of range is clamped", () => {

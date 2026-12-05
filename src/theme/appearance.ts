@@ -33,6 +33,8 @@ export interface Appearance extends ThemeChoice {
   font: FontKind;
   /** An installed font family, used when `font` is "custom". */
   fontFamily: string;
+  /** The look of the whole app: Material 3 Expressive, or a style drawn over it (`data-style` on <html>). */
+  uiStyle: UiStyle;
   /** Now Playing layout. */
   nowPlayingLayout: NowPlayingLayout;
   /** Springs, shape morphs and slides; off = everything jumps to its end state. */
@@ -43,8 +45,11 @@ export interface Appearance extends ThemeChoice {
 
 export const AMBIENT_QUALITIES = ["low", "medium", "high"] as const;
 export type AmbientQuality = (typeof AMBIENT_QUALITIES)[number];
-export const NOW_PLAYING_LAYOUTS = ["material", "bento", "classic"] as const;
+export const NOW_PLAYING_LAYOUTS = ["material", "bento", "turntable", "classic"] as const;
 export type NowPlayingLayout = (typeof NOW_PLAYING_LAYOUTS)[number];
+/** App styles: "material" is the M3 Expressive base; the others restyle it in src/theme/styles/<id>.css. */
+export const UI_STYLES = ["material", "neon"] as const;
+export type UiStyle = (typeof UI_STYLES)[number];
 
 /** The OS asks for reduced motion (the default for `animations`); false where there's no matchMedia (tests). */
 export function systemReducedMotion(): boolean {
@@ -71,6 +76,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
   zoom: 1,
   font: "app",
   fontFamily: "",
+  uiStyle: "material",
   nowPlayingLayout: "material",
   animations: true,
   windowOpacity: DEFAULT_OPACITY,
@@ -105,7 +111,8 @@ export function normalizeAppearance(raw: unknown): Appearance {
     zoom: num(r.zoom, 0.9, 1.25, d.zoom),
     font: FONT_KINDS.includes(r.font as FontKind) ? (r.font as FontKind) : d.font,
     fontFamily: typeof r.fontFamily === "string" ? r.fontFamily.slice(0, 200) : d.fontFamily,
-    // No `uiStyle`: 2.0 had a Classic look next to Material 3; stored values of it are dropped here, everyone gets M3.
+    // 2.0–2.5 stored "classic" here (a pre-M3 look, since removed): anything that isn't a current style gets M3.
+    uiStyle: UI_STYLES.includes(r.uiStyle as UiStyle) ? (r.uiStyle as UiStyle) : d.uiStyle,
     nowPlayingLayout: NOW_PLAYING_LAYOUTS.includes(r.nowPlayingLayout as NowPlayingLayout) ? (r.nowPlayingLayout as NowPlayingLayout) : d.nowPlayingLayout,
     animations: typeof r.animations === "boolean" ? r.animations : !systemReducedMotion(),
     windowOpacity: clampOpacity(r.windowOpacity),

@@ -8,7 +8,7 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { coverTokens, initCoverColors, paintCoverScope } from "./stores/coverColors";
 import { useSettings } from "./stores/settings";
 import { initWindowGlass } from "./stores/windowGlass";
-import { applyAnimations, applyLayout, applyTheme, effectiveTokens } from "./theme";
+import { applyAnimations, applyLayout, applyStyle, applyTheme, effectiveTokens } from "./theme";
 import { glassOpacity, setGlassOpacity } from "./theme/glass";
 import { saveSplash, splashFor } from "./theme/splash";
 import { initMorph, setMotionEnabled } from "./motion";
@@ -27,6 +27,7 @@ const applyZoom = (z: number) => void getCurrentWebview().setZoom(z).catch(() =>
 applyColors();
 applyLayout(useSettings.getState().appearance);
 applyAnimations(useSettings.getState().appearance);
+applyStyle(useSettings.getState().appearance);
 setMotionEnabled(useSettings.getState().appearance.animations);
 if (useSettings.getState().appearance.zoom !== 1) applyZoom(useSettings.getState().appearance.zoom);
 useSettings.subscribe((s, prev) => {
@@ -35,6 +36,7 @@ useSettings.subscribe((s, prev) => {
   // Only what the change affects: a radius or intensity drag shouldn't recompute every color token.
   if (a.palette !== p.palette || a.mode !== p.mode || a.overrides !== p.overrides || a.coverColors !== p.coverColors) applyColors();
   if (a.radius !== p.radius || a.density !== p.density || a.font !== p.font || a.fontFamily !== p.fontFamily) applyLayout(a);
+  if (a.uiStyle !== p.uiStyle) applyStyle(a);
   if (s.appearance.zoom !== prev.appearance.zoom) applyZoom(s.appearance.zoom);
   if (a.windowOpacity !== p.windowOpacity && glassOpacity() !== null) {
     setGlassOpacity(a.windowOpacity);

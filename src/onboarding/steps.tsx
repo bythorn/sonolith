@@ -134,7 +134,7 @@ export function NowPlayingStep() {
   return (
     <div>
       <StepTitle sub="The full-screen view of the song that's playing.">Now Playing</StepTitle>
-      <div className="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Now Playing layout">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="radiogroup" aria-label="Now Playing layout">
         {LAYOUTS.map((l) => (
           <button key={l.id} type="button" role="radio" aria-checked={a.nowPlayingLayout === l.id} className={choice(a.nowPlayingLayout === l.id)} onClick={() => setAppearance({ nowPlayingLayout: l.id })}>
             <span className="block h-28 bg-[var(--c-bg)]" aria-hidden><LayoutPreview id={l.id} /></span>

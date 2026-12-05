@@ -15,7 +15,7 @@ import Switch from "../Switch";
 import ColorEditor, { ContrastWarnings, type EditorView } from "./ColorEditor";
 import FontPicker from "./FontPicker";
 import PaletteGallery, { ModeToggle, PaletteGrid, SearchField } from "./PaletteGallery";
-import { AnimationsSwitch, LayoutPicker } from "./StyleOptions";
+import { AnimationsSwitch, LayoutPicker, StylePicker } from "./StyleOptions";
 import ThemeTransfer from "./ThemeTransfer";
 import WindowSettings from "./WindowSettings";
 import type { VisualizerMode, VisualizerSettings } from "../../visualizer/settings";
@@ -40,6 +40,11 @@ export function LookSettings() {
   const a = useSettings((s) => s.appearance);
   return (
     <>
+      <SettingCard title="Style">
+        <SettingRow id="style" title="App style" detail="The look of the whole app. Your palette's colors carry over into every style." stacked>
+          <StylePicker />
+        </SettingRow>
+      </SettingCard>
       <SettingCard title="Motion">
         <SettingRow id="animations" title="Animations" detail="Springs, shape changes and slides. Off reduces motion; by default it follows your system's setting.">
           <AnimationsSwitch />

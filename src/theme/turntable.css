@@ -1,0 +1,142 @@
+/*
+ * Now Playing → Turntable (views/nowplaying/Turntable.tsx). The plinth is a 1200 × 1000 box; the platter, record
+ * and arm are placed in its units by the component. Static gradients only: the record turns on a canvas, the arm is
+ * moved per frame by a spring, nothing here is a CSS animation (WebKitGTK, see docs/dev/conventions.md).
+ */
+
+.np-turntable {
+  --tt-deck: min(62vh * 1.2, 46vw, 820px);
+  --tt-plinth: var(--m3-surface-container-high);
+  --tt-plinth-edge: var(--m3-surface-container-highest);
+  --tt-metal: color-mix(in oklab, var(--m3-on-surface) 72%, var(--m3-surface));
+  --tt-metal-dark: color-mix(in oklab, var(--m3-on-surface) 30%, var(--m3-surface));
+  --tt-metal-light: color-mix(in oklab, var(--m3-on-surface) 92%, var(--m3-surface));
+  --tt-accent: var(--m3-primary);
+  /* Canvas colors: vinyl is black in every theme. */
+  --tt-vinyl: #0b0b0d;
+  --tt-vinyl-edge: #232327;
+  --tt-groove-rgb: 255 255 255;
+  --tt-label: var(--m3-primary-container);
+}
+.np-turntable .tt-info { width: clamp(320px, calc(100vw - var(--tt-deck) - 152px), 600px); }
+@media (max-width: 1023px) {
+  .np-turntable { --tt-deck: min(40vh * 1.2, calc(100vw - 64px)); }
+  .np-turntable .tt-info { width: min(600px, calc(100vw - 64px)); }
+}
+
+.tt-deck {
+  width: var(--tt-deck);
+  aspect-ratio: 1200 / 1000;
+  border-radius: var(--m3-corner-xl);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--m3-on-surface) 7%, transparent), transparent 18%),
+    linear-gradient(0deg, color-mix(in srgb, #000 22%, transparent), transparent 30%),
+    var(--tt-plinth);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--m3-on-surface) 14%, transparent),
+    inset 0 -2px 0 color-mix(in srgb, #000 30%, transparent),
+    0 30px 60px -30px color-mix(in srgb, #000 70%, transparent);
+}
+
+/* Platter: brushed metal (a fixed conic sheen) under the record, its rim showing around it. */
+.tt-platter {
+  background:
+    radial-gradient(circle, transparent 0 96.5%, color-mix(in srgb, #000 35%, transparent) 97.5%, transparent 100%),
+    conic-gradient(from 20deg, var(--tt-metal-dark), var(--tt-metal) 12%, var(--tt-metal-dark) 30%, var(--tt-metal-light) 46%,
+      var(--tt-metal-dark) 62%, var(--tt-metal) 80%, var(--tt-metal-dark));
+  box-shadow: 0 6px 18px -6px color-mix(in srgb, #000 70%, transparent);
+}
+/* Strobe dots on the rim: at 33⅓ rpm and 30 frames a second they'd stand still, so drawn still they're right. */
+.tt-strobe {
+  background: repeating-conic-gradient(color-mix(in srgb, var(--m3-surface) 75%, #000) 0 1.4deg, transparent 1.4deg 5deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 97.6%, #000 97.8% 99.6%, transparent 99.8%);
+  mask: radial-gradient(circle, transparent 0 97.6%, #000 97.8% 99.6%, transparent 99.8%);
+}
+.tt-record { border-radius: 50%; }
+/* The light in the room on the vinyl: two soft wedges that stay put while the record turns under them. */
+.tt-sheen {
+  background: conic-gradient(from 300deg,
+    transparent 0 4%, color-mix(in srgb, #fff 9%, transparent) 9%, transparent 15% 50%,
+    color-mix(in srgb, #fff 6%, transparent) 58%, transparent 64%);
+  -webkit-mask: radial-gradient(circle, transparent 0 34%, #000 35%);
+  mask: radial-gradient(circle, transparent 0 34%, #000 35%);
+}
+.tt-label-btn { overflow: hidden; padding: 0; border: 0; background: none; cursor: pointer; }
+.tt-label-btn:focus-visible { outline: 2px solid var(--m3-primary); outline-offset: 4px; }
+.tt-spindle {
+  background: radial-gradient(circle at 35% 35%, var(--tt-metal-light), var(--tt-metal-dark) 70%);
+  box-shadow: 0 1px 2px color-mix(in srgb, #000 60%, transparent);
+}
+
+/* Tonearm parts (SVG). */
+.tt-arm .tt-metal { fill: var(--tt-metal); }
+.tt-arm .tt-metal-dark { fill: var(--tt-metal-dark); }
+.tt-arm .tt-metal-stroke { stroke: var(--tt-metal); }
+.tt-arm .tt-ring { stroke: color-mix(in srgb, var(--m3-on-surface) 18%, transparent); stroke-width: 3; }
+.tt-arm .tt-ring-fill { fill: color-mix(in srgb, var(--m3-on-surface) 18%, transparent); }
+.tt-arm .tt-rubber { fill: color-mix(in srgb, #000 70%, var(--tt-metal-dark)); }
+.tt-arm .tt-post-shadow { fill: color-mix(in srgb, #000 28%, transparent); }
+.tt-arm .tt-tube { stroke: var(--tt-metal); }
+.tt-arm .tt-tube-light { stroke: var(--tt-metal-light); opacity: 0.8; }
+.tt-arm .tt-headshell { fill: var(--tt-accent); }
+.tt-arm .tt-cartridge { fill: color-mix(in srgb, #000 75%, var(--tt-metal-dark)); }
+.tt-arm .tt-arm-shadow { fill: color-mix(in srgb, #000 30%, transparent); stroke: color-mix(in srgb, #000 30%, transparent); }
+
+/* Plinth controls, laid out in plinth percent. */
+.tt-start {
+  left: 3.5%;
+  bottom: 5%;
+  width: 13%;
+  height: 9%;
+  border-radius: var(--m3-corner-sm);
+  background: linear-gradient(180deg, var(--tt-metal), var(--tt-metal-dark));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 25%, transparent), 0 2px 4px color-mix(in srgb, #000 40%, transparent);
+  color: var(--m3-surface);
+  font: 600 clamp(7px, calc(var(--tt-deck) * 0.014), 11px) / 1 ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background-color 120ms linear;
+}
+.tt-start:active:not(:disabled) { background: linear-gradient(0deg, var(--tt-metal), var(--tt-metal-dark)); }
+.tt-start:focus-visible { outline: 2px solid var(--m3-primary); outline-offset: 3px; }
+.tt-speeds {
+  left: 18.5%;
+  bottom: 6.2%;
+  gap: 6px;
+  font: 600 clamp(7px, calc(var(--tt-deck) * 0.014), 11px) / 1 ui-monospace, monospace;
+}
+.tt-speeds span {
+  padding: 5px 8px;
+  border-radius: var(--m3-corner-xs);
+  background: color-mix(in srgb, #000 22%, transparent);
+  color: var(--m3-on-surface-variant);
+  transition: color 300ms linear;
+}
+.tt-deck[data-on] .tt-speeds span[data-lit] { color: var(--m3-primary); }
+.tt-led {
+  left: 30%;
+  bottom: 8.1%;
+  width: 1.1%;
+  aspect-ratio: 1;
+  background: color-mix(in srgb, #000 45%, var(--tt-metal-dark));
+  transition: background-color 300ms linear, box-shadow 300ms linear;
+}
+.tt-deck[data-on] .tt-led {
+  background: var(--m3-primary);
+  box-shadow: 0 0 6px var(--m3-primary), 0 0 14px color-mix(in srgb, var(--m3-primary) 60%, transparent);
+}
+
+.tt-readout {
+  font: 500 12px/1 ui-monospace, "JetBrains Mono", monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--m3-on-surface-variant);
+}
+
+/* Neon: the deck is a dark slab outlined in light. */
+:root[data-style="neon"] .tt-deck {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--neon-a) 8%, #0a0910), #07060c);
+  box-shadow: inset 0 0 0 1px var(--neon-line), 0 0 60px -24px var(--neon-a), 0 30px 60px -30px #000;
+}
+:root[data-style="neon"] .tt-arm .tt-headshell { fill: var(--neon-b); }
+:root[data-style="neon"] .tt-readout { color: var(--neon-b); text-shadow: 0 0 8px color-mix(in srgb, var(--neon-b) 60%, transparent); font-family: var(--neon-mono); }
