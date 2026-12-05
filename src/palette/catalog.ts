@@ -14,6 +14,7 @@ const SECTION_TITLES: Record<SettingsSection, [string, string[]]> = {
   look: ["Look", ["animations", "transparent window", "opacity", "size", "font", "density", "corners"]],
   colors: ["Colors", ["palette", "theme", "dark", "light", "album art"]],
   nowplaying: ["Now Playing", ["layout", "ambient light", "visualizer", "save button"]],
+  sources: ["Accounts & sources", ["accounts", "single", "dual", "spotify", "library", "youtube music"]],
   playback: ["Playback", ["autoplay", "gapless", "history", "podcasts", "notifications"]],
   lyrics: ["Lyrics", ["karaoke", "providers"]],
   recaps: ["Recaps", ["stats", "takeout"]],

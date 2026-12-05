@@ -1,6 +1,6 @@
 import {
   ArrowLeft, ChevronDown, ChevronRight, Cpu, Disc3, Download, ExternalLink, Hand, Info, Keyboard, MessageCircle, MicVocal, Paintbrush, Palette, Play,
-  Plug, RefreshCw, ScrollText, Smartphone, Sparkles, type LucideIcon,
+  Link2, Plug, RefreshCw, ScrollText, Smartphone, Sparkles, type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
@@ -18,6 +18,7 @@ import LyricsProviderSettings from "../lyrics/LyricsProviderSettings";
 import ConnectedAppsSettings from "../localApi/ConnectedAppsSettings";
 import PhoneRemoteSettings from "../remote/PhoneRemoteSettings";
 import RecapSettings from "../recap/RecapSettings";
+import SourcesSettings from "../sources/SourcesSettings";
 import { useSettingsNav, type SettingsSection } from "../stores/nav";
 import { useSettings } from "../stores/settings";
 import { useUpdate } from "../stores/update";
@@ -268,6 +269,7 @@ const GROUPS: { tone: string; items: Category[] }[] = [
     { id: "nowplaying", title: "Now Playing", detail: "Layout, ambient light, Save button, visualizer", icon: Disc3, page: () => <NowPlayingSettings /> },
   ] },
   { tone: "green", items: [
+    { id: "sources", title: "Accounts & sources", detail: "Single or dual, library, what plays", icon: Link2, page: () => <SourcesSettings /> },
     { id: "playback", title: "Playback", detail: "Autoplay, gapless, history, podcasts", icon: Play, page: () => <PlaybackSettings /> },
     { id: "lyrics", title: "Lyrics", detail: "Karaoke style, providers", icon: MicVocal, page: () => <LyricsProviderSettings /> },
     { id: "recaps", title: "Recaps", detail: "Music, what they remember, your data", icon: Sparkles, page: () => <RecapSettings /> },
