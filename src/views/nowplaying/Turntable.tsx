@@ -8,7 +8,7 @@ import { useProgress } from "../../stores/progress";
 import { CloseNowPlaying, PlaybackStatus, SeekBar, TrackActions, TrackLinks, Transport, useCurrentTrack } from "./parts";
 import {
   ARM_LENGTH, ARM_REST, armTarget, CENTER, DECK, GROOVE_IN, grooveRings, LABEL_R, PIVOT, PLATTER_R, RECORD_R, stepSpin,
-} from "./turntable";
+} from "./deck";
 
 /** A box at deck units, as percent of the plinth (the canvases and CSS layers follow the SVG's geometry). */
 const at = (cx: number, cy: number, r: number): CSSProperties => ({

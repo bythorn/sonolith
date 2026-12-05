@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARM_REST, armAngleFor, armTarget, CENTER, GROOVE_IN, GROOVE_OUT, grooveRings, needleAt, RECORD_R, SPEED, stepSpin } from "./turntable";
+import { ARM_REST, armAngleFor, armTarget, CENTER, GROOVE_IN, GROOVE_OUT, grooveRings, needleAt, RECORD_R, SPEED, stepSpin } from "./deck";
 
 const distance = (p: { x: number; y: number }) => Math.hypot(p.x - CENTER.x, p.y - CENTER.y);
 
