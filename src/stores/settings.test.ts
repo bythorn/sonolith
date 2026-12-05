@@ -33,7 +33,7 @@ describe("settings migration", () => {
   });
 
   it("keeps a current app style", () => {
-    expect(parseSettings({ appearance: { uiStyle: "neon" } }).appearance.uiStyle).toBe("neon");
+    expect(parseSettings({ appearance: { uiStyle: "brutal" } }).appearance.uiStyle).toBe("brutal");
     expect(parseSettings({ appearance: { nowPlayingLayout: "turntable" } }).appearance.nowPlayingLayout).toBe("turntable");
   });
 

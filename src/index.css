@@ -1,7 +1,9 @@
 @import "tailwindcss";
 @import "./theme/m3.css";
 @import "./theme/m3-components.css";
-@import "./theme/styles/neon.css";
+@import "./theme/styles/terminal.css";
+@import "./theme/styles/swiss.css";
+@import "./theme/styles/brutal.css";
 @import "./theme/turntable.css";
 
 /*

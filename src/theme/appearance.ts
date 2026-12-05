@@ -48,7 +48,7 @@ export type AmbientQuality = (typeof AMBIENT_QUALITIES)[number];
 export const NOW_PLAYING_LAYOUTS = ["material", "bento", "turntable", "classic"] as const;
 export type NowPlayingLayout = (typeof NOW_PLAYING_LAYOUTS)[number];
 /** App styles: "material" is the M3 Expressive base; the others restyle it in src/theme/styles/<id>.css. */
-export const UI_STYLES = ["material", "neon"] as const;
+export const UI_STYLES = ["material", "terminal", "swiss", "brutal"] as const;
 export type UiStyle = (typeof UI_STYLES)[number];
 
 /** The OS asks for reduced motion (the default for `animations`); false where there's no matchMedia (tests). */

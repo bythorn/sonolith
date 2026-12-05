@@ -1,0 +1,221 @@
+/*
+ * Terminal: the app as a text-mode program. One monospace face, no corners, no fills: panes are boxed in 1px lines,
+ * the current thing is drawn inverted (the way a TUI highlights), buttons read as [ bracketed ] keys, choices as
+ * ( ) radio marks, lists are dense one-line tables without artwork, and the player bar is a statusline whose left
+ * block carries the song like an editor's mode indicator. Pictures are monochrome until pointed at.
+ *
+ * Tokens are set with !important: palettes write theirs inline on <html>, and a terminal is dark whatever the
+ * palette's mode is. The palette's accent stays the one color (the highlight). No transform/opacity animations,
+ * no blur (WebKitGTK, docs/dev/conventions.md).
+ */
+
+:root[data-style="terminal"] {
+  --t-mono: "JetBrains Mono", "JetBrainsMono Nerd Font", "Fira Code", "Cascadia Code", "SF Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+  --t-ink: color-mix(in oklab, var(--c-accent) 3%, #0b0c0b);
+  --t-fg: #e6e4d8;
+  --t-line: color-mix(in srgb, #e6e4d8 22%, transparent);
+  --t-hi: var(--c-accent);
+
+  --c-bg: var(--t-ink) !important;
+  --c-surface: var(--t-ink) !important;
+  --c-surface-2: color-mix(in oklab, #e6e4d8 6%, var(--t-ink)) !important;
+  --c-surface-3: color-mix(in oklab, #e6e4d8 10%, var(--t-ink)) !important;
+  --c-text: var(--t-fg) !important;
+  --c-text-muted: color-mix(in srgb, #e6e4d8 66%, transparent) !important;
+  --c-text-subtle: color-mix(in srgb, #e6e4d8 42%, transparent) !important;
+  --c-outline: var(--t-line) !important;
+  --c-hover: color-mix(in srgb, var(--c-accent) 16%, transparent) !important;
+  --c-active: color-mix(in srgb, var(--c-accent) 26%, transparent) !important;
+  --c-button: var(--t-fg) !important;
+  --c-on-button: var(--t-ink) !important;
+  --c-slider-track: var(--t-line) !important;
+  --c-scrollbar: color-mix(in srgb, #e6e4d8 22%, transparent) !important;
+  --c-scrollbar-hover: color-mix(in srgb, #e6e4d8 40%, transparent) !important;
+  --c-overlay: color-mix(in srgb, #000 70%, transparent) !important;
+  --font: var(--t-mono) !important;
+  --w-regular: 400 !important;
+  --w-medium: 700 !important;
+  --radius: 0px !important;
+  --m3-sl-hover: 0%;
+  --m3-sl-press: 0%;
+  color-scheme: dark;
+  accent-color: var(--t-hi);
+
+  /* Square everything (the shape morphs write their radius inline, so this has to win over that too). */
+  & *, & *::before, & *::after { border-radius: 0 !important; }
+  /* …but a record stays round (Now Playing → Turntable). */
+  & .tt-deck .rounded-full, & .tt-record { border-radius: 50% !important; }
+  & body { font-variant-ligatures: none; }
+  & ::selection { background: var(--t-hi); color: var(--c-on-accent); }
+
+  /* ---------- Headings: markdown-ish ---------- */
+  & .app-main h1 { font-size: 24px; line-height: 1.3; font-weight: 700; letter-spacing: 0; }
+  & .app-main h1::before { content: "# "; color: var(--t-hi); }
+  & .app-main h2 { font-size: 14px; line-height: 1.5; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  & .app-main h2::before { content: "## "; color: var(--c-text-subtle); }
+
+  /* ---------- Frame: drawer as a numbered menu, top bar as a prompt ---------- */
+  & .m3-drawer { background: var(--t-ink); border-right: 1px solid var(--t-line); padding-inline: 0; counter-reset: nav; }
+  & .app-logo { border-bottom: 1px solid var(--t-line); }
+  & .app-logo > span:first-child { display: none; }
+  & .app-logo > span:last-child { font-size: 15px; font-weight: 700; letter-spacing: 0; }
+  & .app-logo > span:last-child::before { content: "~/"; color: var(--t-hi); }
+  & .app-logo > span:last-child::after { content: " \2588"; color: var(--t-hi); font-weight: 400; }
+  & :is(.m3-nav-item, .m3-nav-sub) { --ct: transparent; transition: none; }
+  & .m3-nav-item { counter-increment: nav; height: 30px; gap: 12px; padding-inline: 16px; font-size: 13px; font-weight: 400; }
+  & .m3-nav-item::before { content: counter(nav, decimal-leading-zero); color: var(--c-text-subtle); }
+  & .m3-nav-item svg { display: none; }
+  & :is(.m3-nav-item, .m3-nav-sub):hover:not([aria-current="page"]) { --sl: 0%; background-color: var(--c-hover); color: var(--c-text); }
+  & :is(.m3-nav-item, .m3-nav-sub)[aria-current="page"] { --ct: var(--t-fg); color: var(--t-ink); font-weight: 700; }
+  & .m3-nav-item[aria-current="page"]::before { color: inherit; }
+  & .m3-nav-sub::before { content: "- "; color: var(--c-text-subtle); }
+  & .m3-divider { border-color: var(--t-line); margin-inline: 0; }
+
+  & .m3-appbar { background: var(--t-ink); border-bottom: 1px solid var(--t-line); }
+  & .m3-search { height: 34px; background: transparent; box-shadow: inset 0 0 0 1px var(--t-line); font-size: 14px; letter-spacing: 0; }
+  & .m3-search:hover { background: transparent; box-shadow: inset 0 0 0 1px var(--c-text-muted); }
+  & .m3-search:focus { background: transparent; box-shadow: inset 0 0 0 1px var(--t-hi); }
+
+  /* ---------- Keys: [ bracketed ], inverted under the pointer ---------- */
+  & .m3-btn {
+    --ct: transparent;
+    box-shadow: none;
+    gap: 6px;
+    padding-inline: 4px;
+    color: var(--c-text);
+    font-weight: 700;
+    letter-spacing: 0;
+    transition: none;
+  }
+  & .m3-btn::before { content: "["; color: var(--c-text-subtle); font-weight: 400; }
+  & .m3-btn::after { content: "]"; color: var(--c-text-subtle); font-weight: 400; }
+  & .m3-btn:hover:not(:disabled) { --ct: var(--t-fg); color: var(--t-ink); }
+  & .m3-btn:hover:not(:disabled)::before, & .m3-btn:hover:not(:disabled)::after { color: inherit; }
+  & .m3-btn.m3-filled { --ct: var(--t-hi); color: var(--c-on-accent); padding-inline: 12px; }
+  & .m3-btn.m3-filled::before, & .m3-btn.m3-filled::after { content: none; }
+  & .m3-btn.m3-medium { height: 36px; padding-inline: 10px; font-size: 14px; }
+  & .m3-btn.m3-medium svg { width: 18px; height: 18px; }
+  & .m3-btn.m3-fab { --ct: transparent; height: 36px; color: var(--c-text); font-size: 14px; }
+  & .m3-btn:disabled { --ct: transparent; color: var(--c-text-subtle); }
+  & .m3-danger { color: var(--c-error); }
+
+  & .icon-btn { --ct: transparent; transition: none; }
+  & .icon-btn:hover:not(:disabled) { --ct: var(--t-fg); color: var(--t-ink); }
+  & .icon-btn[aria-pressed="true"], & .icon-btn.m3-icon-toggle[aria-pressed="true"] { --ct: transparent; color: var(--t-hi); }
+  & .icon-btn:is(.m3-icon-filled, .m3-icon-tonal) { --ct: transparent; color: var(--c-text); box-shadow: inset 0 0 0 1px var(--t-line); }
+
+  /* Filter chips are checkboxes; other chips are keys. */
+  & .chip { --ct: transparent; height: 28px; padding: 0 6px; box-shadow: none; color: var(--c-text-muted); font-weight: 400; transition: none; }
+  & .chip:not([aria-pressed])::before { content: "["; color: var(--c-text-subtle); margin-right: 4px; }
+  & .chip:not([aria-pressed])::after { content: "]"; color: var(--c-text-subtle); margin-left: 4px; }
+  & .chip[aria-pressed]::before { content: "[ ]"; white-space: pre; margin-right: 8px; color: var(--c-text-subtle); }
+  & .chip[aria-pressed="true"] { --ct: transparent; color: var(--c-text); font-weight: 700; }
+  & .chip[aria-pressed="true"]::before { content: "[x]"; color: var(--t-hi); }
+  & .chip:hover:not(:disabled) { --sl: 0%; background-color: var(--c-hover); color: var(--c-text); }
+
+  /* Segmented choices are radio marks. */
+  & .m3-segmented { gap: 16px; padding: 0; background: transparent; }
+  & .m3-seg { --ct: transparent; height: 32px; padding-inline: 2px; color: var(--c-text-muted); font-weight: 400; transition: none; }
+  & .m3-seg::before { content: "( )"; white-space: pre; margin-right: 2px; color: var(--c-text-subtle); }
+  & .m3-seg[aria-pressed="true"] { --ct: transparent; color: var(--c-text); font-weight: 700; }
+  & .m3-seg[aria-pressed="true"]::before { content: "(*)"; color: var(--t-hi); }
+  & .m3-seg:hover { --sl: 0%; color: var(--c-text); }
+
+  /* The switch keeps its painter (Switch.tsx) but in a square frame. */
+  & .m3-switch { width: 48px; height: 24px; }
+
+  /* ---------- Lists: one line per song, no artwork, the playing row inverted ---------- */
+  & .m3-row { border-bottom: 0; transition: none; }
+  & .m3-row > div:first-child { padding-block: 4px; gap: 16px; }
+  & .m3-row .row-art { display: none; }
+  & .m3-row .row-num { width: 3ch; color: var(--c-text-subtle); }
+  & .m3-row > div:first-child > .min-w-0.flex-1 { display: flex; align-items: baseline; gap: 3ch; }
+  & .m3-row > div:first-child > .min-w-0.flex-1 > button { flex: 0 1 36ch; }
+  & .m3-row > div:first-child > .min-w-0.flex-1 > .block { flex: 1 1 0; min-width: 0; }
+  & .m3-row:hover { background: var(--c-hover); }
+  & .m3-row[data-current] { background: var(--t-hi); color: var(--c-on-accent); }
+  & .m3-row[data-current]:hover { background: var(--t-hi); }
+  & .m3-row[data-current] :is(button, span, .font-medium) { color: var(--c-on-accent) !important; }
+  & .m3-row[data-current] .row-num { font-size: 0; }
+  & .m3-row[data-current] .row-num::before { content: ">"; font-size: 14px; font-weight: 700; }
+
+  /* ---------- Pictures: monochrome until pointed at ---------- */
+  & :is(.ui-card, .page-head) img { filter: grayscale(1) contrast(1.15); }
+  & .ui-card:hover img { filter: none; }
+  & .ui-card .m3-art { box-shadow: 0 0 0 1px var(--t-line); }
+  & .ui-card:hover .m3-art { box-shadow: 0 0 0 1px var(--t-hi); }
+  & .page-head { gap: 24px; padding: 16px; border: 1px solid var(--t-line); align-items: flex-end; }
+  & .page-head .m3-art-xl { width: 160px; height: 160px; box-shadow: none; }
+  & .page-head h1 { font-size: 30px; }
+
+  /* ---------- Player bar: a statusline ---------- */
+  & .m3-playerbar { height: 56px; gap: 0; padding: 0; background: var(--t-ink); border-top: 1px solid var(--t-line); }
+  & .pb-now { align-self: stretch; gap: 12px; padding-inline: 12px; background: var(--t-hi); color: var(--c-on-accent); }
+  & .pb-now :is(p, span, a, button) { color: inherit; }
+  & .pb-now .icon-btn:hover:not(:disabled) { --ct: var(--c-on-accent); color: var(--t-hi); }
+  & .pb-now img { filter: grayscale(1) contrast(1.15); }
+  & .pb-now .m3-art { width: 32px; height: 32px; box-shadow: 0 0 0 1px var(--c-on-accent); }
+  & .pb-center { padding-inline: 24px; }
+  & .pb-side { align-self: stretch; padding-inline: 12px; border-left: 1px solid var(--t-line); }
+  & .m3-connected { gap: 4px; }
+  & .m3-connected .m3-btn::before, & .m3-connected .m3-btn::after { content: none; }
+  & .m3-connected .m3-btn { box-shadow: inset 0 0 0 1px var(--t-line); }
+  & .m3-connected .m3-btn.m3-filled { box-shadow: none; }
+  /* Sliders: block characters (a stripe mask over the track). */
+  & .m3-slider > .inset-x-0 {
+    -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px);
+    mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px);
+  }
+
+  /* ---------- Floating things: boxed, a hard shadow, double-lined dialogs ---------- */
+  & .m3-menu { padding: 0; background: var(--t-ink); box-shadow: 0 0 0 1px var(--t-fg), 6px 6px 0 color-mix(in srgb, #000 70%, transparent); }
+  & .m3-menu-item { min-height: 32px; transition: none; }
+  & .m3-menu-item:hover:not(:disabled) { --sl: 0%; --ct: var(--t-fg); color: var(--t-ink); }
+  & .m3-menu-item:hover:not(:disabled) > span:first-child { color: inherit; }
+  & [aria-selected="true"] > .m3-menu-item { --ct: var(--t-hi); color: var(--c-on-accent); }
+  & .m3-dialog { background: var(--t-ink); border: 3px double var(--t-fg); box-shadow: 8px 8px 0 color-mix(in srgb, #000 70%, transparent); }
+  & .m3-dialog h2 { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  & .m3-tooltip { padding: 2px 6px; font-size: 12px; }
+  & .m3-snackbar { box-shadow: 0 0 0 1px var(--t-fg); }
+  & .m3-surface-card, & .m3-error-box { background: transparent; box-shadow: inset 0 0 0 1px var(--t-line); }
+  & .m3-error-box { box-shadow: inset 0 0 0 1px var(--c-error); color: var(--c-error); }
+  & .m3-field { background: transparent; box-shadow: inset 0 0 0 1px var(--t-line); }
+  & .m3-field:focus { box-shadow: inset 0 0 0 1px var(--t-hi); }
+  & .skeleton { background: var(--c-surface-2); }
+  & .m3-choice { background: transparent; border-color: var(--t-line); transition: none; }
+  & .m3-choice:hover { background: var(--c-hover); }
+  & .m3-choice[aria-checked="true"] { background: var(--t-fg); color: var(--t-ink); border-color: var(--t-fg); box-shadow: none; }
+  & .m3-choice[aria-checked="true"] * { color: inherit; }
+
+  /* ---------- Settings: framed panes with the title set into the top line ---------- */
+  & .settings-cats { gap: 0; border: 1px solid var(--t-line); }
+  & .settings-cat { background: transparent; transition: none; }
+  & .settings-cat:hover { background: var(--c-hover); }
+  & .settings-cat[aria-current="page"] { background: var(--t-fg); color: var(--t-ink); }
+  & .settings-cat[aria-current="page"] * { color: inherit; }
+  & .settings-icon { width: 24px; height: 24px; background: transparent; color: var(--tone); }
+  & .settings-cat[aria-current="page"] .settings-icon { color: var(--t-ink); }
+  & .m3-section { background: transparent; border: 1px solid var(--t-line); }
+  & section:has(> .m3-section) > h3 {
+    position: relative;
+    z-index: 1;
+    width: fit-content;
+    margin: 0 0 -0.75em 12px;
+    padding: 0 6px;
+    background: var(--t-ink);
+    color: var(--c-text);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  & .m3-section > :first-child { padding-top: 20px; }
+  & .settings-row + .settings-row { border-top: 1px dashed var(--t-line); }
+  & .recap-hero { background: transparent; color: var(--c-text); border: 1px solid var(--t-hi); }
+  & .recap-hero-play { background: var(--t-hi); color: var(--c-on-accent); }
+}
+
+/* Settings on a wide page: the category shown when none is picked yet counts as the current one. */
+@container (min-width: 48rem) {
+  :root[data-style="terminal"] .settings-cat[data-fallback] * { color: inherit; }
+  :root[data-style="terminal"] .settings-cat[data-fallback] { background: var(--t-fg); color: var(--t-ink); }
+}

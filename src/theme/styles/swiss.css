@@ -1,0 +1,185 @@
+/*
+ * Swiss: the International Typographic Style. The page is flat (one ground, no containers or tonal cards), held
+ * together by type and rules instead of boxes: very large, tight headlines, heavy rules over every block, an index
+ * number on every card, a numbered table of contents for navigation, and the palette's accent used as solid blocks
+ * only (the main action, the current page and song). Square corners. Light or dark follows the palette.
+ *
+ * Surfaces collapse onto the background with !important (palettes write tokens inline on <html>). No
+ * transform/opacity animations, no blur (WebKitGTK, docs/dev/conventions.md).
+ */
+
+:root[data-style="swiss"] {
+  --s-rule: var(--c-text);
+  --s-hair: color-mix(in srgb, var(--c-text) 18%, transparent);
+  --s-hi: var(--c-accent);
+
+  --c-surface: var(--c-bg) !important;
+  --c-surface-2: color-mix(in srgb, var(--c-text) 6%, var(--c-bg)) !important;
+  --c-surface-3: color-mix(in srgb, var(--c-text) 10%, var(--c-bg)) !important;
+  --c-outline: var(--s-hair) !important;
+  --c-hover: color-mix(in srgb, var(--c-text) 6%, transparent) !important;
+  --c-slider-track: var(--s-hair) !important;
+  --radius: 0px !important;
+  --m3-surface-container-lowest: var(--c-bg);
+  --m3-surface-container-low: var(--c-bg);
+  --m3-surface-container: var(--c-bg);
+  --m3-surface-container-high: var(--c-bg);
+  --m3-surface-container-highest: color-mix(in srgb, var(--c-text) 10%, var(--c-bg));
+  --m3-secondary-container: color-mix(in srgb, var(--c-text) 10%, var(--c-bg));
+  --m3-on-secondary-container: var(--c-text);
+  --m3-sl-hover: 6%;
+
+  & *, & *::before, & *::after { border-radius: 0 !important; }
+  /* …but a record stays round (Now Playing → Turntable). */
+  & .tt-deck .rounded-full, & .tt-record { border-radius: 50% !important; }
+
+  /* ---------- Type: big and tight headlines under a heavy rule, small caps labels ---------- */
+  & .app-main h1 {
+    padding-top: 14px;
+    border-top: 6px solid var(--s-rule);
+    font-size: clamp(44px, 3.4vw + 12px, 84px);
+    line-height: 0.95;
+    font-weight: 800;
+    letter-spacing: -0.045em;
+  }
+  & .app-main h2 {
+    padding-top: 8px;
+    border-top: 2px solid var(--s-rule);
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Frame: a table of contents for navigation, the search as a ruled line ---------- */
+  & .m3-drawer { background: var(--c-bg); border-right: 0; padding-inline: 12px 4px; counter-reset: nav; }
+  & .app-logo { padding-inline: 12px; }
+  & .app-logo > span:first-child { background: var(--s-hi); }
+  & .app-logo > span:last-child { font-size: 22px; font-weight: 900; letter-spacing: -0.06em; }
+  & :is(.m3-nav-item, .m3-nav-sub) { --ct: transparent; --sl: 0% !important; transition: color 150ms linear; }
+  & .m3-nav-item {
+    counter-increment: nav;
+    height: 40px;
+    gap: 12px;
+    padding-inline: 12px 8px;
+    border-top: 1px solid var(--s-hair);
+    color: var(--c-text-subtle);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  & .m3-nav-item svg { display: none; }
+  & .m3-nav-item::after {
+    content: counter(nav, decimal-leading-zero);
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+  & :is(.m3-nav-item, .m3-nav-sub):hover { color: var(--c-text); }
+  & :is(.m3-nav-item, .m3-nav-sub)[aria-current="page"] { --ct: transparent; color: var(--c-text); font-weight: 800; }
+  & .m3-nav-item[aria-current="page"] { box-shadow: inset 6px 0 0 var(--s-hi); padding-left: 18px; }
+  & .m3-nav-item[aria-current="page"]::after { color: var(--s-hi); }
+  & .m3-nav-sub { font-weight: 600; }
+  & .m3-divider { border-color: var(--s-rule); border-top-width: 2px; }
+
+  & .m3-appbar { background: var(--c-bg); }
+  & .m3-search { height: 44px; background: transparent; box-shadow: inset 0 -2px 0 var(--s-rule); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  & .m3-search:hover { background: transparent; }
+  & .m3-search:focus { background: transparent; box-shadow: inset 0 -3px 0 var(--s-hi); }
+
+  /* ---------- Buttons: solid blocks and ruled boxes, set in small caps ---------- */
+  & .m3-btn { padding-inline: 18px; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+  & .m3-btn.m3-filled { --ct: var(--s-hi); color: var(--c-on-accent); }
+  & :is(.m3-tonal, .m3-outlined, .m3-btn.m3-fab) { --ct: transparent; color: var(--c-text); box-shadow: inset 0 0 0 2px var(--s-rule); }
+  & .m3-btn:is(.m3-tonal, .m3-outlined, .m3-fab):hover:not(:disabled) { --ct: var(--c-text); --sl: 0%; color: var(--c-bg); }
+  & .m3-text { color: var(--c-text); text-decoration: underline 2px; text-underline-offset: 4px; }
+  & .m3-btn.m3-medium { height: 48px; font-size: 13px; }
+  & .m3-btn.m3-medium svg { width: 20px; height: 20px; }
+  & .icon-btn:is(.m3-icon-filled, .m3-icon-tonal) { --ct: transparent; color: var(--c-text); box-shadow: inset 0 0 0 2px var(--s-rule); }
+  & .icon-btn.m3-icon-toggle[aria-pressed="true"] { --ct: var(--c-text); color: var(--c-bg); }
+
+  & .chip { height: 30px; padding: 0 12px; box-shadow: inset 0 0 0 1.5px var(--s-rule); color: var(--c-text); font-size: 13px; font-weight: 700; }
+  & .chip[aria-pressed="true"] { --ct: var(--c-text); color: var(--c-bg); }
+
+  /* Segmented choices: tabs on a rule, the chosen one underlined in the accent. */
+  & .m3-segmented { gap: 20px; padding: 0; background: transparent; box-shadow: inset 0 -1px 0 var(--s-hair); }
+  & .m3-seg { --ct: transparent; height: 36px; padding-inline: 0; color: var(--c-text-subtle); font-weight: 700; }
+  & .m3-seg:hover { --sl: 0%; color: var(--c-text); }
+  & .m3-seg[aria-pressed="true"] { --ct: transparent; color: var(--c-text); box-shadow: inset 0 -4px 0 var(--s-hi); }
+
+  /* ---------- Lists: ruled, big index numbers, the playing song marked by an accent bar ---------- */
+  & .m3-row { border-bottom: 1px solid var(--s-hair); }
+  & .m3-row:first-child { border-top: 2px solid var(--s-rule); }
+  & .m3-row:hover { background: var(--c-hover); }
+  & .m3-row > div:first-child { padding-block: 10px; gap: 20px; }
+  & .m3-row .row-num { width: 2.2ch; color: var(--c-text-subtle); font-size: 22px; font-weight: 800; letter-spacing: -0.04em; }
+  & .m3-row [data-play] { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  & .m3-row[data-current] { background: transparent; color: var(--c-text); box-shadow: inset 6px 0 0 var(--s-hi); }
+  & .m3-row[data-current]:hover { background: var(--c-hover); }
+  & .m3-row[data-current] .row-num { color: var(--s-hi); }
+  & .m3-row[data-current] .font-medium { color: var(--c-text); }
+
+  /* ---------- Cards: an index line over each one ---------- */
+  & :has(> .ui-card) { counter-reset: card; }
+  & .ui-card { counter-increment: card; }
+  & .ui-card::before {
+    content: counter(card, decimal-leading-zero);
+    display: block;
+    margin-bottom: 10px;
+    padding-top: 6px;
+    border-top: 2px solid var(--s-rule);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+  & .ui-card:hover::before { border-top-color: var(--s-hi); color: var(--s-hi); }
+  & .ui-card .font-medium { font-weight: 800; letter-spacing: -0.01em; }
+  & .m3-card-play { background: var(--s-hi); color: var(--c-on-accent); }
+  & .page-head { gap: 40px; }
+  & .page-head .m3-art-xl { box-shadow: none; }
+  & .page-head h1 { font-size: clamp(48px, 4.6vw + 8px, 104px); }
+
+  /* ---------- Player bar: a ruled strip, the play key an accent square ---------- */
+  & .m3-playerbar { background: var(--c-bg); border-top: 2px solid var(--s-rule); }
+  & .pb-now p:first-child, & .pb-now .font-medium { font-weight: 800; letter-spacing: -0.01em; }
+  & .m3-connected { gap: 0; }
+  & .m3-connected .m3-btn { --ct: transparent; box-shadow: none; }
+  & .m3-connected .m3-btn:hover:not(:disabled) { --ct: var(--c-text); color: var(--c-bg); }
+  & .m3-connected .m3-btn.m3-filled { --ct: var(--s-hi); color: var(--c-on-accent); }
+
+  /* ---------- Floating things: square, ruled, no shadow ---------- */
+  & .m3-menu { padding: 0; background: var(--c-bg); box-shadow: 0 0 0 2px var(--s-rule); }
+  & .m3-menu-item { border-bottom: 1px solid var(--s-hair); font-weight: 600; }
+  & .m3-dialog { background: var(--c-bg); box-shadow: 0 0 0 2px var(--s-rule); }
+  & .m3-dialog h2 { font-size: 32px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
+  & .m3-surface-card { background: var(--c-bg); box-shadow: inset 0 0 0 2px var(--s-rule); }
+  & .m3-field { background: transparent; box-shadow: inset 0 -2px 0 var(--s-rule); }
+  & .m3-field:focus { box-shadow: inset 0 -3px 0 var(--s-hi); }
+  & .m3-choice { background: transparent; border: 2px solid var(--s-hair); }
+  & .m3-choice[aria-checked="true"] { background: transparent; color: var(--c-text); border-color: var(--s-rule); box-shadow: inset 0 -6px 0 var(--s-hi); }
+
+  /* ---------- Settings: a ruled index on the left, sections opened by a rule ---------- */
+  & .settings-cats { gap: 0; border-top: 2px solid var(--s-rule); }
+  & .settings-cat { background: transparent; border-bottom: 1px solid var(--s-hair); }
+  & .settings-cat:hover { background: var(--c-hover); }
+  & .settings-cat[aria-current="page"] { background: transparent; color: var(--c-text); box-shadow: inset 6px 0 0 var(--s-hi); }
+  & .settings-cat .font-medium, & .settings-cat p:first-child { font-weight: 800; letter-spacing: -0.01em; }
+  & .settings-icon { width: 28px; height: 28px; background: transparent; color: var(--c-text); }
+  & .m3-section { background: transparent; border-top: 2px solid var(--s-rule); }
+  & section:has(> .m3-section) > h3 { margin-bottom: 6px; padding: 0; color: var(--c-text); font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+  & .settings-row { padding-inline: 0; }
+  & .settings-row + .settings-row { border-top: 1px solid var(--s-hair); }
+  & .settings-row > div:first-child > p:first-child { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+  & .recap-hero { background: var(--s-hi); color: var(--c-on-accent); }
+  & .recap-hero-play { background: var(--c-on-accent); color: var(--s-hi); }
+  & .m3-error-box { background: transparent; box-shadow: inset 6px 0 0 var(--c-error); color: var(--c-text); }
+}
+
+/* Settings on a wide page: the category shown when none is picked yet counts as the current one. */
+@container (min-width: 48rem) {
+  :root[data-style="swiss"] .settings-cat[data-fallback] { background: transparent; color: var(--c-text); box-shadow: inset 6px 0 0 var(--s-hi); }
+}

@@ -1,0 +1,222 @@
+/*
+ * Brutal: neo-brutalist. Cream paper, black ink, thick outlines and hard offset shadows that make every control a
+ * physical sticker: it sits on the page, and pressing pushes it down into its shadow. Headings are heavy uppercase
+ * with a highlighter stroke; every list row is its own card; labels are black tabs. The palette's accent is the
+ * main fill; a marker yellow marks what's under the pointer and the song that plays.
+ *
+ * Tokens are set with !important: palettes write theirs inline on <html>, and Brutal is paper whatever the
+ * palette's mode is. The press is an instant offset (no transition on it), never a transform/opacity animation;
+ * no blur (WebKitGTK, docs/dev/conventions.md).
+ */
+
+:root {
+  /* The marker yellow, also for the style's preview card (drawn under any style). */
+  --brutal-pop: #ffd84a;
+}
+
+:root[data-style="brutal"] {
+  --b-paper: #f4eedf;
+  --b-card: #fffdf6;
+  --b-ink: #121212;
+  --b-pop: var(--brutal-pop);
+  --b-line: 2.5px solid #121212;
+  --b-drop: 4px 4px 0 #121212;
+  --b-drop-lg: 7px 7px 0 #121212;
+
+  --c-bg: var(--b-paper) !important;
+  --c-surface: var(--b-card) !important;
+  --c-surface-2: color-mix(in srgb, #121212 7%, var(--b-paper)) !important;
+  --c-surface-3: color-mix(in srgb, #121212 12%, var(--b-paper)) !important;
+  --c-text: var(--b-ink) !important;
+  --c-text-muted: color-mix(in srgb, #121212 72%, var(--b-paper)) !important;
+  --c-text-subtle: color-mix(in srgb, #121212 52%, var(--b-paper)) !important;
+  --c-outline: var(--b-ink) !important;
+  --c-hover: var(--b-pop) !important;
+  --c-active: color-mix(in srgb, #121212 12%, var(--b-pop)) !important;
+  --c-on-hover: var(--b-ink) !important;
+  --c-button: var(--b-ink) !important;
+  --c-on-button: var(--b-paper) !important;
+  --c-slider-track: var(--b-card) !important;
+  --c-scrollbar: var(--b-ink) !important;
+  --c-scrollbar-hover: var(--b-ink) !important;
+  --c-overlay: color-mix(in srgb, #121212 45%, transparent) !important;
+  --c-scrim: #121212 !important;
+  --c-focus: var(--b-ink) !important;
+  --radius: 10px !important;
+  --m3-corner-xs: 4px !important;
+  --m3-corner-sm: 6px !important;
+  --m3-corner-md: 8px !important;
+  --m3-corner-lg: 10px !important;
+  --m3-corner-lg-plus: 12px !important;
+  --m3-corner-xl: 14px !important;
+  --m3-corner-xl-plus: 16px !important;
+  --m3-corner-2xl: 20px !important;
+  --m3-surface-container-low: var(--b-card);
+  --m3-surface-container: var(--b-card);
+  --m3-surface-container-high: var(--b-card);
+  --m3-surface-container-highest: var(--c-surface-2);
+  --m3-secondary-container: var(--b-pop);
+  --m3-on-secondary-container: var(--b-ink);
+  --m3-outline: var(--b-ink);
+  --m3-outline-variant: var(--b-ink);
+  --m3-sl-hover: 0%;
+  --m3-sl-press: 0%;
+  --w-regular: 500 !important;
+  --w-medium: 800 !important;
+  color-scheme: light;
+  accent-color: var(--c-accent);
+
+  & ::selection { background: var(--b-pop); color: var(--b-ink); }
+
+  /* Stickers: outlined, a hard shadow, pressed down into it. */
+  & :is(.m3-btn, .chip, .m3-search, .m3-nav-item, .settings-cat, .m3-seg, .m3-choice, .m3-field) {
+    border: var(--b-line);
+    box-shadow: var(--b-drop);
+  }
+  & :is(.m3-btn, .chip, .m3-nav-item, .settings-cat, .m3-seg, .m3-choice):active:not(:disabled) {
+    translate: 3px 3px;
+    box-shadow: 1px 1px 0 var(--b-ink);
+  }
+
+  /* ---------- Headings: heavy caps with a highlighter stroke under them ---------- */
+  & .app-main h1 {
+    font-size: clamp(34px, 2vw + 16px, 52px);
+    line-height: 1.05;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    text-decoration: underline var(--b-pop);
+    text-decoration-thickness: 0.32em;
+    text-underline-offset: -0.18em;
+    text-decoration-skip-ink: none;
+  }
+  & .app-main h2 { font-size: 20px; font-weight: 900; letter-spacing: -0.01em; text-transform: uppercase; }
+
+  /* ---------- Frame ---------- */
+  & .m3-drawer { background: var(--b-paper); border-right: 3px solid var(--b-ink); padding-inline: 6px; }
+  & .app-logo > span:first-child { background: var(--c-accent); border: var(--b-line); box-shadow: 2px 2px 0 var(--b-ink); }
+  & .app-logo > span:last-child { font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; }
+  & .m3-drawer > div:has(> .m3-nav-item) { display: flex; flex-direction: column; gap: 10px; }
+  & .m3-nav-item { --ct: var(--b-card); --sl: 0% !important; height: 46px; color: var(--b-ink); font-weight: 800; transition: none; }
+  & .m3-nav-item:hover { --ct: var(--b-pop); }
+  & .m3-nav-item[aria-current="page"] { --ct: var(--c-accent); color: var(--c-on-accent); font-weight: 900; }
+  & .m3-nav-sub { --sl: 0% !important; color: var(--b-ink); font-weight: 700; }
+  & .m3-nav-sub:hover { --ct: var(--b-pop); }
+  & .m3-nav-sub[aria-current="page"] { --ct: var(--b-ink); color: var(--b-paper); }
+  & .m3-divider { border-top: 3px solid var(--b-ink); }
+
+  & .m3-appbar { background: var(--b-paper); border-bottom: 3px solid var(--b-ink); }
+  & .m3-search { background: var(--b-card); color: var(--b-ink); font-weight: 600; }
+  & .m3-search:hover { background: var(--b-card); }
+  & .m3-search:focus { background: var(--b-card); box-shadow: var(--b-drop), 0 0 0 4px var(--b-pop); }
+  & .m3-search::placeholder { color: var(--c-text-subtle); }
+
+  /* ---------- Buttons ---------- */
+  & .m3-btn { border-radius: var(--m3-corner-md) !important; font-weight: 800; transition: background-color 120ms linear; }
+  & .m3-btn.m3-filled { --ct: var(--c-accent); color: var(--c-on-accent); }
+  & :is(.m3-tonal, .m3-outlined, .m3-text) { --ct: var(--b-card); color: var(--b-ink); }
+  & .m3-btn:hover:not(:disabled):not(.m3-filled) { --ct: var(--b-pop); }
+  & .m3-btn.m3-filled:hover:not(:disabled) { --ct: color-mix(in srgb, var(--c-accent) 85%, #121212); }
+  & .m3-btn.m3-fab { --ct: var(--b-pop); color: var(--b-ink); }
+  & .m3-btn.m3-medium { text-transform: uppercase; letter-spacing: 0.02em; }
+  & .m3-btn:disabled { --ct: var(--c-surface-2); color: var(--c-text-subtle); box-shadow: none; border-color: var(--c-text-subtle); }
+  & .m3-danger { --ct: var(--c-error); color: var(--b-ink); }
+  & .icon-btn { color: var(--b-ink); }
+  & .icon-btn:hover:not(:disabled) { --ct: var(--b-pop); --sl: 0%; }
+  & .icon-btn[aria-pressed="true"], & .icon-btn.m3-icon-toggle[aria-pressed="true"] { --ct: var(--b-ink); color: var(--b-pop); }
+  & .icon-btn:is(.m3-icon-filled, .m3-icon-tonal) { --ct: var(--b-card); color: var(--b-ink); border: var(--b-line); box-shadow: 2px 2px 0 var(--b-ink); }
+
+  & .chip { --ct: var(--b-card); height: 34px; color: var(--b-ink); border-radius: 999px !important; font-weight: 800; box-shadow: 3px 3px 0 var(--b-ink); }
+  & .chip:hover:not(:disabled) { --ct: var(--b-pop); }
+  & .chip[aria-pressed="true"] { --ct: var(--b-ink); color: var(--b-pop); }
+
+  & .m3-segmented { gap: 10px; }
+  & .m3-seg { --ct: var(--b-card); color: var(--b-ink); border-radius: var(--m3-corner-md) !important; font-weight: 800; box-shadow: 3px 3px 0 var(--b-ink); transition: none; }
+  & .m3-seg:hover { --ct: var(--b-pop); --sl: 0%; color: var(--b-ink); }
+  & .m3-seg[aria-pressed="true"] { --ct: var(--c-accent); color: var(--c-on-accent); }
+
+  & .m3-switch { border: var(--b-line) !important; box-sizing: content-box; }
+
+  /* ---------- Lists: every song its own card ---------- */
+  & .m3-row {
+    margin-bottom: 10px;
+    background: var(--b-card);
+    border: var(--b-line);
+    border-radius: var(--m3-corner-lg);
+    box-shadow: var(--b-drop);
+    transition: none;
+  }
+  & .m3-row:last-child { border: var(--b-line); }
+  & .m3-row:hover { background: var(--b-pop); }
+  & .m3-row[data-current] { background: var(--c-accent); color: var(--c-on-accent); }
+  & .m3-row[data-current]:hover { background: var(--c-accent); }
+  & .m3-row[data-current] :is(button, span, .font-medium) { color: var(--c-on-accent) !important; }
+  & .m3-row .row-num { width: 2ch; color: var(--b-ink); font-size: 18px; font-weight: 900; }
+  & .m3-row [data-play] { font-size: 15px; font-weight: 800; }
+  & .m3-row .row-art .m3-art { border: 2px solid var(--b-ink); }
+  & .m3-row .row-time { font-weight: 800; color: var(--b-ink); }
+
+  /* ---------- Cards and artwork ---------- */
+  & .ui-card .m3-art, & .page-head .m3-art-xl { border: 3px solid var(--b-ink); box-shadow: var(--b-drop-lg); }
+  & .ui-card:hover .m3-art { box-shadow: 9px 9px 0 var(--c-accent); }
+  & .ui-card .font-medium { font-weight: 900; }
+  & .m3-card-play { background: var(--b-pop); color: var(--b-ink); border: var(--b-line); box-shadow: 2px 2px 0 var(--b-ink); }
+  & .page-head { gap: 40px; }
+
+  /* ---------- Player bar: a thick slab ---------- */
+  & .m3-playerbar { height: 84px; background: var(--b-card); border-top: 3px solid var(--b-ink); }
+  & .pb-now .m3-art { border: 2px solid var(--b-ink); box-shadow: 3px 3px 0 var(--b-ink); }
+  & .pb-now p:first-child, & .pb-now .font-medium { font-weight: 900; }
+  & .m3-connected { gap: 8px; }
+  & .m3-connected .m3-btn { --ct: var(--b-card); }
+  & .m3-connected .m3-btn.m3-filled { --ct: var(--c-accent); }
+  & .m3-slider > .inset-x-0 { box-shadow: 0 0 0 2px var(--b-ink); }
+
+  /* ---------- Floating things ---------- */
+  & .m3-menu { padding: 6px; background: var(--b-card); border: 3px solid var(--b-ink); box-shadow: var(--b-drop-lg); }
+  & .m3-menu-item { font-weight: 700; transition: none; }
+  & .m3-menu-item:hover:not(:disabled) { --ct: var(--b-pop); }
+  & .m3-menu-item > span:first-child { color: var(--b-ink); }
+  & .m3-dialog { background: var(--b-card); border: 3px solid var(--b-ink); box-shadow: 10px 10px 0 var(--b-ink); }
+  & .m3-dialog h2 { font-weight: 900; text-transform: uppercase; }
+  & .m3-tooltip { background: var(--b-ink); color: var(--b-pop); border-radius: 6px; font-weight: 800; }
+  & .m3-snackbar { background: var(--b-ink); color: var(--b-paper); border: var(--b-line); box-shadow: 4px 4px 0 var(--c-accent); }
+  & .m3-surface-card { background: var(--b-card); border: 3px solid var(--b-ink); box-shadow: var(--b-drop); }
+  & .m3-error-box { background: var(--b-card); border: 3px solid var(--c-error); box-shadow: 4px 4px 0 var(--c-error); color: var(--b-ink); }
+  & .m3-field { background: var(--b-card); }
+  & .m3-field:focus { box-shadow: var(--b-drop), 0 0 0 4px var(--b-pop); }
+  & .skeleton { background: var(--c-surface-2); }
+  & .m3-choice { background: var(--b-card); border-radius: var(--m3-corner-lg); }
+  & .m3-choice[aria-checked="true"] { background: var(--b-pop); color: var(--b-ink); border: var(--b-line); box-shadow: var(--b-drop); }
+  & .m3-choice > span:first-child { border-bottom: var(--b-line); }
+
+  /* ---------- Settings: cards with black tabs for titles ---------- */
+  & .settings-cats { gap: 10px; overflow: visible; padding: 0 8px 8px 0; }
+  & .settings-cat { background: var(--b-card); border-radius: var(--m3-corner-lg); }
+  & .settings-cat:hover { background: var(--b-pop); }
+  & .settings-cat[aria-current="page"] { background: var(--c-accent); color: var(--c-on-accent); }
+  & .settings-cat[aria-current="page"] * { color: inherit; }
+  & .settings-icon { border: 2px solid var(--b-ink); }
+  & .m3-section { background: var(--b-card); border: 3px solid var(--b-ink); box-shadow: var(--b-drop-lg); }
+  & section:has(> .m3-section) > h3 {
+    width: fit-content;
+    margin-bottom: 0;
+    padding: 4px 12px;
+    background: var(--b-ink);
+    color: var(--b-pop);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-radius: 8px 8px 0 0;
+  }
+  & section:has(> .m3-section) { margin-bottom: 28px; }
+  & .settings-row + .settings-row { border-top: 2px dashed var(--b-ink); }
+  & .recap-hero { background: var(--b-pop); color: var(--b-ink); border: 3px solid var(--b-ink); box-shadow: var(--b-drop-lg); }
+  & .recap-hero-play { background: var(--b-ink); color: var(--b-pop); }
+}
+
+/* Settings on a wide page: the category shown when none is picked yet counts as the current one. */
+@container (min-width: 48rem) {
+  :root[data-style="brutal"] .settings-cat[data-fallback] * { color: inherit; }
+  :root[data-style="brutal"] .settings-cat[data-fallback] { background: var(--c-accent); color: var(--c-on-accent); }
+}

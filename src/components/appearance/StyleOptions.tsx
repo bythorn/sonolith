@@ -11,27 +11,83 @@ export const LAYOUTS: { id: NowPlayingLayout; label: string }[] = [
 
 export const STYLES: { id: UiStyle; label: string; detail: string }[] = [
   { id: "material", label: "Material", detail: "Material 3 Expressive: soft shapes, tonal colors." },
-  { id: "neon", label: "Neon", detail: "Dark and lit from within: thin glowing lines, sharp corners, a monospace edge." },
+  { id: "terminal", label: "Terminal", detail: "A text-mode program: monospace, boxed panes, [keys] and one-line song lists." },
+  { id: "swiss", label: "Swiss", detail: "Flat and typographic: huge headlines, heavy rules, numbered everything." },
+  { id: "brutal", label: "Brutal", detail: "Paper and ink: thick outlines, hard shadows, every control a sticker." },
 ];
 
 /** A tiny schematic of an app style. Drawn by hand, so each card shows its style whatever style is on now. */
 export function StylePreview({ id }: { id: UiStyle }) {
-  if (id === "neon") {
-    const ink = "color-mix(in oklab, var(--c-accent) 5%, var(--c-scrim))";
-    const line = "color-mix(in srgb, var(--c-accent-2) 14%, transparent)";
+  if (id === "terminal") {
+    const ink = "color-mix(in oklab, var(--c-accent) 3%, var(--c-scrim))";
+    const line = "1px solid color-mix(in srgb, var(--c-on-scrim) 25%, transparent)";
+    const text = (w: string, o = 45) => <div className="h-[3px]" style={{ width: w, background: `color-mix(in srgb, var(--c-on-scrim) ${o}%, transparent)` }} />;
     return (
-      <div className="flex h-full" style={{ background: `linear-gradient(${line} 1px, transparent 1px) 0 0 / 12px 12px, linear-gradient(90deg, ${line} 1px, transparent 1px) 0 0 / 12px 12px, radial-gradient(120% 60% at 50% 120%, color-mix(in srgb, var(--c-accent) 35%, transparent), transparent 70%), ${ink}` }}>
-        <div className="flex w-[30%] flex-col gap-1.5 p-2" style={{ borderRight: "1px solid color-mix(in srgb, var(--c-accent) 25%, transparent)" }}>
-          <div className="h-2 rounded-[1px]" style={{ background: "color-mix(in srgb, var(--c-accent) 18%, transparent)", boxShadow: "inset 2px 0 0 var(--c-accent), 0 0 8px -2px var(--c-accent)" }} />
-          <div className="h-1 w-3/4 rounded-[1px]" style={{ background: "color-mix(in srgb, var(--c-on-scrim) 30%, transparent)" }} />
-          <div className="h-1 w-2/3 rounded-[1px]" style={{ background: "color-mix(in srgb, var(--c-on-scrim) 30%, transparent)" }} />
-        </div>
-        <div className="flex flex-1 flex-col gap-1.5 p-2">
-          <div className="h-2.5 w-2/3 rounded-[1px]" style={{ background: "var(--c-on-scrim)", boxShadow: "0 0 8px color-mix(in srgb, var(--c-accent) 70%, transparent)" }} />
-          <div className="flex gap-1">
-            {[0, 1, 2].map((i) => <div key={i} className="aspect-square flex-1 rounded-[1px]" style={{ boxShadow: `0 0 0 1px color-mix(in srgb, var(--c-accent) ${i === 1 ? 90 : 35}%, transparent)${i === 1 ? ", 0 0 8px -1px var(--c-accent)" : ""}` }} />)}
+      <div className="flex h-full flex-col font-mono text-[7px] leading-none" style={{ background: ink, color: "var(--c-on-scrim)" }}>
+        <div className="flex min-h-0 flex-1">
+          <div className="flex w-[30%] flex-col gap-1.5 p-1.5" style={{ borderRight: line }}>
+            <span><span style={{ color: "var(--c-accent)" }}>~/</span>s</span>
+            <div className="h-[5px]" style={{ background: "var(--c-on-scrim)" }} />
+            {text("70%")}
+            {text("60%")}
           </div>
-          <div className="mt-auto h-3 w-10 rounded-[1px]" style={{ background: "var(--c-accent)", boxShadow: "0 0 10px -1px var(--c-accent)" }} />
+          <div className="flex flex-1 flex-col gap-[5px] p-1.5">
+            <span><span style={{ color: "var(--c-accent)" }}>#</span> ————</span>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="flex h-[5px] items-center gap-1 px-0.5" style={i === 1 ? { background: "var(--c-accent)" } : undefined}>
+                {text("40%", i === 1 ? 90 : 55)}{text("30%", i === 1 ? 70 : 30)}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="flex h-[11px]" style={{ borderTop: line }}>
+          <div className="w-[34%]" style={{ background: "var(--c-accent)" }} />
+          <div className="m-auto h-[3px] w-[40%]" style={{ background: "repeating-linear-gradient(90deg, var(--c-on-scrim) 0 3px, transparent 3px 4px)", opacity: 0.6 }} />
+        </div>
+      </div>
+    );
+  }
+  if (id === "swiss") {
+    return (
+      <div className="flex h-full gap-2 bg-[var(--c-bg)] p-2 text-[var(--c-text)]">
+        <div className="flex w-[26%] flex-col">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="flex h-[11px] items-center justify-between" style={{ borderTop: "1px solid color-mix(in srgb, var(--c-text) 25%, transparent)", boxShadow: i === 0 ? "inset 3px 0 0 var(--c-accent)" : undefined }}>
+              <div className="ml-1 h-[3px] w-1/2" style={{ background: i === 0 ? "var(--c-text)" : "color-mix(in srgb, var(--c-text) 40%, transparent)" }} />
+            </div>
+          ))}
+        </div>
+        <div className="flex flex-1 flex-col">
+          <div className="h-[2px] bg-[var(--c-text)]" />
+          <div className="mt-1 text-[19px] font-extrabold leading-[0.9] tracking-[-0.06em]">Aa</div>
+          <div className="mt-1.5 flex gap-1.5">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="flex-1" style={{ borderTop: "1.5px solid var(--c-text)" }}>
+                <div className="mt-1 aspect-square" style={{ background: i === 0 ? "var(--c-accent)" : "color-mix(in srgb, var(--c-text) 18%, var(--c-bg))" }} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (id === "brutal") {
+    const paper = "color-mix(in srgb, var(--c-scrim) 4%, var(--c-on-scrim))";
+    const ink = "var(--c-scrim)";
+    const sticker = (bg: string) => ({ background: bg, border: `1.5px solid ${ink}`, boxShadow: `2px 2px 0 ${ink}`, borderRadius: 3 });
+    const pop = "var(--brutal-pop)";
+    return (
+      <div className="flex h-full gap-2 p-2" style={{ background: paper }}>
+        <div className="flex w-[28%] flex-col gap-1.5">
+          <div className="h-[9px]" style={sticker("var(--c-accent)")} />
+          <div className="h-[9px]" style={sticker(paper)} />
+          <div className="h-[9px]" style={sticker(paper)} />
+        </div>
+        <div className="flex flex-1 flex-col gap-1.5">
+          <div className="h-[7px] w-2/3" style={{ background: `linear-gradient(transparent 50%, ${pop} 50%)`, boxShadow: `inset 0 3px 0 ${ink}` }} />
+          <div className="h-[9px]" style={sticker(pop)} />
+          <div className="h-[9px]" style={sticker(paper)} />
+          <div className="mt-auto h-[10px] w-10" style={sticker("var(--c-accent)")} />
         </div>
       </div>
     );

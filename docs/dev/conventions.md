@@ -92,5 +92,12 @@ its shape.
   via an inline `--r`. New morphing elements just declare the vars (and `data-morph` if not a button class).
 - **Motion**: use `Spring`/`useSpring`/`tween`/`ticker` from `src/motion` — they jump to the end with animations
   off or while hidden. Don't write ad-hoc rAF loops. Write styles per frame directly (no React state per frame).
+- **App styles** (`appearance.uiStyle`, Settings → Look → Style): Material is the base; Terminal, Swiss and Brutal
+  restyle it from `src/theme/styles/<id>.css`, keyed on `:root[data-style="<id>"]` (set by `applyStyle`). They change
+  structure, not just colors, through the marker classes plus a few hooks (`ui-card`, `page-head`, `app-logo`,
+  `pb-now`/`pb-center`/`pb-side`, `row-num`/`row-art`/`row-time`); keep those classes when reworking the markup.
+  Their tokens use `!important` (palettes write tokens inline on `<html>`). Terminal and Swiss square every corner,
+  so anything that must stay round (the turntable's record) needs an exemption there. Each style has a hand-drawn
+  card in `StylePreview` (components/appearance/StyleOptions.tsx).
 - Zustand selectors must not build new arrays/objects even with `useShallow` (`s.queue.slice(...)` loops
   forever); select the source and derive with `useMemo`.

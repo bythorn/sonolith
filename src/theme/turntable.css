@@ -133,10 +133,13 @@
   color: var(--m3-on-surface-variant);
 }
 
-/* Neon: the deck is a dark slab outlined in light. */
-:root[data-style="neon"] .tt-deck {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--neon-a) 8%, #0a0910), #07060c);
-  box-shadow: inset 0 0 0 1px var(--neon-line), 0 0 60px -24px var(--neon-a), 0 30px 60px -30px #000;
-}
-:root[data-style="neon"] .tt-arm .tt-headshell { fill: var(--neon-b); }
-:root[data-style="neon"] .tt-readout { color: var(--neon-b); text-shadow: 0 0 8px color-mix(in srgb, var(--neon-b) 60%, transparent); font-family: var(--neon-mono); }
+/* Per app style (src/theme/styles/). Terminal: a flat slab in a 1px frame. */
+:root[data-style="terminal"] .tt-deck { background: var(--c-bg); box-shadow: inset 0 0 0 1px var(--c-outline); }
+:root[data-style="terminal"] .tt-readout { color: var(--m3-primary); }
+/* Swiss: no plinth at all, the platter on the page under a heavy rule. */
+:root[data-style="swiss"] .tt-deck { background: transparent; box-shadow: inset 0 6px 0 var(--c-text); }
+:root[data-style="swiss"] .tt-readout { color: var(--c-text); font-weight: 800; }
+/* Brutal: an outlined block with a hard shadow; the start key a sticker. */
+:root[data-style="brutal"] .tt-deck { background: var(--c-surface); border: 3px solid var(--c-text); box-shadow: 8px 8px 0 var(--c-text); }
+:root[data-style="brutal"] .tt-start { border: 2.5px solid var(--c-text); background: var(--c-accent); color: var(--c-on-accent); box-shadow: 3px 3px 0 var(--c-text); }
+:root[data-style="brutal"] .tt-readout { color: var(--c-text); font-weight: 800; }
