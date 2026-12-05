@@ -13,7 +13,7 @@ function CardImpl({ item, fluid = false }: { item: Item; fluid?: boolean }) {
   const round = item.art === "round";
   const canPlay = item.type !== "artist";
   return (
-    <div className={`group shrink-0 snap-start ${fluid ? "w-full" : ""}`} style={fluid ? undefined : { width: width(item) }}
+    <div className={`ui-card group shrink-0 snap-start ${fluid ? "w-full" : ""}`} style={fluid ? undefined : { width: width(item) }}
       onPointerEnter={() => prefetchItem(item)} onPointerLeave={() => prefetchItem(null)}>
       <div className="relative">
         <button onClick={() => activateItem(item)} className="block w-full" aria-label={`Open ${item.title}`}>

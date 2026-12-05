@@ -95,7 +95,7 @@ export default function Sidebar() {
   return (
     // Below lg a rail: icons only (names as tooltips), no playlist list (they're in Library).
     <nav aria-label="Main" className="m3-drawer flex w-60 shrink-0 flex-col border-r border-[var(--c-outline)] bg-[var(--c-bg)] max-lg:w-20">
-      <div className="flex h-16 items-center gap-2 px-6 max-lg:justify-center max-lg:px-0">
+      <div className="app-logo flex h-16 items-center gap-2 px-6 max-lg:justify-center max-lg:px-0">
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--c-accent)]" aria-hidden>
           <span className="ml-0.5 h-0 w-0 border-y-[6px] border-l-[10px] border-y-transparent border-l-white" />
         </span>

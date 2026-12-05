@@ -32,8 +32,8 @@ const Row = memo(function Row({ track: t, index, current, variant, compact, play
   return (
     <li data-index={index} data-current={current ? "" : undefined} className="m3-row group flex items-center gap-2 rounded-[var(--radius)] border-b border-[var(--c-outline)] pr-2 last:border-0 hover:bg-[var(--c-hover)]">
       <div className="flex min-w-0 flex-1 items-center gap-4 px-2 py-2">
-        {variant === "list" && !compact && <span className="w-6 text-right text-sm tabular-nums text-[var(--c-text-subtle)]">{index + 1}</span>}
-        <span className="relative shrink-0">
+        {variant === "list" && !compact && <span className="row-num w-6 text-right text-sm tabular-nums text-[var(--c-text-subtle)]">{index + 1}</span>}
+        <span className="row-art relative shrink-0">
           <Thumb src={t.thumbnail} px={40} className="h-10 w-10" />
           <span className={`m3-art absolute inset-0 flex items-center justify-center rounded-[var(--radius)] bg-scrim/60 ${current ? "opacity-100" : "opacity-0 group-hover:opacity-100"}`}>
             {current ? <AudioLines size={18} aria-hidden /> : <Play size={18} fill="currentColor" aria-hidden />}
@@ -65,7 +65,7 @@ const Row = memo(function Row({ track: t, index, current, variant, compact, play
       {/* A Spotify song has no YouTube video to rate or save until it's matched (it plays). */}
       {!isPendingSpotify(t) && <RatingButtons track={t} size={18} className="opacity-0 focus-within:opacity-100 group-hover:opacity-100" />}
       {!isPendingSpotify(t) && <ItemMenu item={t} playlistId={playlistId} className="opacity-0 focus-visible:opacity-100 group-hover:opacity-100" />}
-      <span className="w-12 shrink-0 text-right text-sm tabular-nums text-[var(--c-text-muted)]">{t.durationSec !== undefined ? fmtTime(t.durationSec) : ""}</span>
+      <span className="row-time w-12 shrink-0 text-right text-sm tabular-nums text-[var(--c-text-muted)]">{t.durationSec !== undefined ? fmtTime(t.durationSec) : ""}</span>
     </li>
   );
 });

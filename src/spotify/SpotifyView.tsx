@@ -27,7 +27,7 @@ function SignIn() {
 
 function Tile({ title, subtitle, image, icon, onOpen }: { title: string; subtitle: string; image?: string; icon?: React.ReactNode; onOpen: () => void }) {
   return (
-    <button onClick={onOpen} className="group min-w-0 text-left">
+    <button onClick={onOpen} className="ui-card group min-w-0 text-left">
       {icon ? (
         <div className="m3-art flex aspect-square w-full items-center justify-center rounded-[var(--radius)] bg-[var(--m3-primary-container)] text-[var(--m3-on-primary-container)]">{icon}</div>
       ) : (

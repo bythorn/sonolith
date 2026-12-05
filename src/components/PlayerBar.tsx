@@ -45,7 +45,7 @@ function NowPlaying() {
   // The Classic Now Playing has no Save button of its own: with that layout it's in the bar, always.
   const classicLayout = useSettings((s) => s.appearance.nowPlayingLayout === "classic");
   return (
-    <div className="flex w-[30%] min-w-0 items-center gap-4 max-md:w-[34%] max-md:gap-3">
+    <div className="pb-now flex w-[30%] min-w-0 items-center gap-4 max-md:w-[34%] max-md:gap-3">
       <button onClick={openNowPlaying} disabled={!track} aria-label="Open now playing" className="shrink-0 hover:opacity-80">
         <Thumb src={track?.thumbnail} px={48} className="h-12 w-12" />
       </button>
@@ -238,11 +238,11 @@ export default function PlayerBar() {
   return (
     <footer className="m3-playerbar relative z-40 flex h-[72px] shrink-0 items-center gap-6 border-t border-[var(--c-outline)] bg-[var(--c-surface)] px-4 max-md:gap-3 max-md:px-3">
       <NowPlaying />
-      <div className="flex min-w-0 flex-1 flex-col items-center gap-0.5">
+      <div className="pb-center flex min-w-0 flex-1 flex-col items-center gap-0.5">
         <Controls />
         <Progress />
       </div>
-      <div className="flex w-[30%] items-center justify-end gap-2 max-md:w-auto max-md:gap-0">
+      <div className="pb-side flex w-[30%] items-center justify-end gap-2 max-md:w-auto max-md:gap-0">
         <PodcastSpeedSlot />
         <VolumeControl sliderClassName="w-24 max-md:hidden" />
         <NowPlayingToggle />
